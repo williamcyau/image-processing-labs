@@ -1,0 +1,11 @@
+D6: estimated (est) against true parameters; pairing [1, 0, 2]
+  m = 0  est : pi 0.309  mu [+2.922, +2.211]  R [[2.792, -0.283], [-0.283, 0.503]]
+         true: pi 0.400  mu [+2.000, +2.000]  R [[1.000, +0.100], [+0.100, 1.000]]
+  m = 1  est : pi 0.402  mu [-1.936, -1.964]  R [[1.046, -0.178], [-0.178, 0.978]]
+         true: pi 0.400  mu [-2.000, -2.000]  R [[1.000, -0.100], [-0.100, 1.000]]
+  m = 2  est : pi 0.288  mu [+3.885, +1.545]  R [[4.050, +1.147], [+1.147, 0.792]]
+         true: pi 0.200  mu [+5.500, +2.000]  R [[1.000, +0.200], [+0.200, 0.500]]
+D7: hard labels disagree with the true labels for 67 of 500 samples, fraction 0.134
+  component 0: 129 samples, 57 of true class 0 mislabeled
+  component 1: 203 samples, 2 of true class 1 mislabeled
+  component 2: 168 samples, 8 of true class 2 mislabeled

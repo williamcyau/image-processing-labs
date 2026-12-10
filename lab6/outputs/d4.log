@@ -1,0 +1,20 @@
+Check 1: e_step at the true parameters, 500 samples plus the far point (1000.0, -1000.0)
+  max |row sum - 1|      = 6.661e-16
+  number of NaN entries  = 0
+  P at the far point     = [0.0, 1.0, 0.0]
+Check 2: m_step with hard assignments from the true labels
+  max |weights - class fractions|                  = 0.000e+00
+  max |means - class sample means|                 = 1.332e-15
+  max |covariances - class sample covariances|     = 1.000e-06
+  max |covariances - (sample covariance + 1e-6 I)| = 8.298e-15
+Check 3: log_likelihood with M = 1 (sample mean and covariance of all the data)
+  log_likelihood     = -2118.6615268584
+  direct evaluation  = -2118.6615268584
+  |difference|       = 0.000e+00
+Check 4: run_em, 20 iterations, initialized at the true parameters
+  log likelihood: initial = -1858.947313, final = -1845.326893
+  smallest change between iterations = +8.650e-05
+  largest decrease                   = 0.000e+00
+  max |weights - true|     = 0.0551
+  max |means - true|       = 0.1788
+  max |covariances - true| = 0.1928

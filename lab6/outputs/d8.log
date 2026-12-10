@@ -1,0 +1,6 @@
+s = 0: idx = [317, 255, 423], true classes of the initial means = [0, 1, 0], final cost = 1850.834, last change = -2.311e-01
+s = 1: idx = [255, 235, 377], true classes of the initial means = [1, 1, 0], final cost = 1886.250, last change = -2.511e-02
+s = 2: idx = [130, 54, 417], true classes of the initial means = [1, 0, 2], final cost = 1852.032, last change = -9.239e-01
+s = 3: idx = [42, 89, 404], true classes of the initial means = [1, 1, 0], final cost = 1885.304, last change = -2.824e-03
+s = 4: idx = [361, 440, 470], true classes of the initial means = [1, 1, 0], final cost = 1885.839, last change = -6.676e-03
+Step 8 (first three samples): final cost = 1877.383

@@ -1,0 +1,236 @@
+% ------------
+% SYMBOLS AND NOTATIONS
+% ------------
+\providecommand{\eref}[1]{\eqref{#1}}  % call \eqref from amstex
+\providecommand{\cref}[1]{Chapter~\ref{#1}}
+\providecommand{\sref}[1]{Section~\ref{#1}}
+\providecommand{\fref}[1]{Figure~\ref{#1}}
+\providecommand{\tref}[1]{Table~\ref{#1}}
+\providecommand{\thref}[1]{Theorem~\ref{#1}}
+
+\providecommand{\R}{\ensuremath{\mathbb{R}}}
+\providecommand{\I}{\ensuremath{\mathbb{I}}}
+\providecommand{\C}{\ensuremath{\mathbb{C}}}
+\providecommand{\E}{\ensuremath{\mathbb{E}}}
+\providecommand{\N}{\ensuremath{\mathbb{N}}}
+\providecommand{\Z}{\ensuremath{\mathbb{Z}}}
+\providecommand{\Pb}{\ensuremath{\mathbb{P}}}
+
+\providecommand{\bfP}{\mathbf{P}}
+
+\providecommand{\abs}[1]{\lvert#1\rvert}
+\providecommand{\norm}[1]{\lVert#1\rVert}
+\providecommand{\inprod}[1]{\langle#1\rangle}
+\providecommand{\set}[1]{$\left\{#1\right\}$}
+\providecommand{\seq}[1]{$\left<#1\right>$}
+\providecommand{\bydef}{\overset{\text{def}}{=}}
+
+\renewcommand{\vec}[1]{\ensuremath{\boldsymbol{#1}}}
+\providecommand{\mat}[1]{\ensuremath{\boldsymbol{#1}}}
+
+
+
+
+% Some calligraphic letters
+\providecommand{\calA}{\mathcal{A}}
+\providecommand{\calB}{\mathcal{B}}
+\providecommand{\calC}{\mathcal{C}}
+\providecommand{\calD}{\mathcal{D}}
+\providecommand{\calE}{\mathcal{E}}
+\providecommand{\calF}{\mathcal{F}}
+\providecommand{\calG}{\mathcal{G}}
+\providecommand{\calH}{\mathcal{H}}
+\providecommand{\calI}{\mathcal{I}}
+\providecommand{\calJ}{\mathcal{J}}
+\providecommand{\calK}{\mathcal{K}}
+\providecommand{\calL}{\mathcal{L}}
+\providecommand{\calM}{\mathcal{M}}
+\providecommand{\calN}{\mathcal{N}}
+\providecommand{\calO}{\mathcal{O}}
+\providecommand{\calP}{\mathcal{P}}
+\providecommand{\calQ}{\mathcal{Q}}
+\providecommand{\calR}{\mathcal{R}}
+\providecommand{\calS}{\mathcal{S}}
+\providecommand{\calT}{\mathcal{T}}
+\providecommand{\calU}{\mathcal{U}}
+\providecommand{\calV}{\mathcal{V}}
+\providecommand{\calW}{\mathcal{W}}
+\providecommand{\calX}{\mathcal{X}}
+\providecommand{\calY}{\mathcal{Y}}
+\providecommand{\calZ}{\mathcal{Z}}
+
+
+% Common matrices and vectors
+\providecommand{\mA}{\mathbf{A}}
+\providecommand{\mB}{\mathbf{B}}
+\providecommand{\mC}{\mathbf{C}}
+\providecommand{\mD}{\mathbf{D}}
+\providecommand{\mE}{\mathbf{E}}
+\providecommand{\mF}{\mathbf{F}}
+\providecommand{\mG}{\mathbf{G}}
+\providecommand{\mH}{\mathbf{H}}
+\providecommand{\mI}{\mathbf{I}}
+\providecommand{\mJ}{\mathbf{J}}
+\providecommand{\mK}{\mathbf{K}}
+\providecommand{\mL}{\mathbf{L}}
+\providecommand{\mM}{\mathbf{M}}
+\providecommand{\mN}{\mathbf{N}}
+\providecommand{\mO}{\mathbf{O}}
+\providecommand{\mP}{\mathbf{P}}
+\providecommand{\mQ}{\mathbf{Q}}
+\providecommand{\mR}{\mathbf{R}}
+\providecommand{\mS}{\mathbf{S}}
+\providecommand{\mT}{\mathbf{T}}
+\providecommand{\mU}{\mathbf{U}}
+\providecommand{\mV}{\mathbf{V}}
+\providecommand{\mW}{\mathbf{W}}
+\providecommand{\mX}{\mathbf{X}}
+\providecommand{\mY}{\mathbf{Y}}
+\providecommand{\mZ}{\mathbf{Z}}
+
+\providecommand{\va}{\mathbf{a}}
+\providecommand{\vb}{\mathbf{b}}
+\providecommand{\vc}{\mathbf{c}}
+\providecommand{\vd}{\mathbf{d}}
+\providecommand{\ve}{\mathbf{e}}
+\providecommand{\vnu}{{\boldsymbol{\nu}}}      % spatial frequency, point of the frequency lattice Gamma (2-D, bold Greek)
+\providecommand{\vg}{\mathbf{g}}
+\providecommand{\vh}{\mathbf{h}}
+\providecommand{\vi}{\mathbf{i}}
+\providecommand{\vj}{\mathbf{j}}
+\providecommand{\vk}{\mathbf{k}}
+\providecommand{\vl}{\mathbf{l}}
+\providecommand{\vm}{\mathbf{m}}
+\providecommand{\vn}{\mathbf{n}}
+\providecommand{\vo}{\mathbf{o}}
+\providecommand{\vp}{\mathbf{p}}
+\providecommand{\vq}{\mathbf{q}}
+\providecommand{\vr}{\mathbf{r}}
+\providecommand{\vs}{\mathbf{s}}
+\providecommand{\vxi}{{\boldsymbol{\xi}}}  % mask position, point of the mask lattice Lambda (2-D, bold Greek)
+\providecommand{\vomega}{{\boldsymbol{\omega}}}    % source point (transverse spatial frequency of the illuminating plane wave), point of the source lattice Gamma_s (2-D, bold Greek)
+\providecommand{\vt}{\mathbf{t}}
+\providecommand{\vu}{\mathbf{u}}
+\providecommand{\vv}{\mathbf{v}}
+\providecommand{\vw}{\mathbf{w}}
+\providecommand{\vx}{\mathbf{x}}
+\providecommand{\vy}{\mathbf{y}}
+\providecommand{\vz}{\mathbf{z}}
+
+
+
+% Greek Matrix bold
+\providecommand{\mDelta}{\mat{\Delta}}
+\providecommand{\mGamma}{\mat{\Gamma}}
+\providecommand{\mLambda}{\mat{\Lambda}}
+\providecommand{\mOmega}{\mat{\Omega}}
+\providecommand{\mPhi}{\mat{\Phi}}
+\providecommand{\mPi}{\mat{\Pi}}
+\providecommand{\mPsi}{\mat{\Psi}}
+\providecommand{\mSigma}{\mat{\Sigma}}
+\providecommand{\mTheta}{\mat{\Theta}}
+\providecommand{\mXi}{\mat{\Xi}}
+\providecommand{\mSigmaNLM}{\mat{\Sigma}_{\mathrm{NLM}}}
+\providecommand{\mSigmahat}{\mat{\widehat{\Sigma}}}
+
+% Greeks Vector bold
+\providecommand{\w}{\omega}
+\providecommand{\valpha}{\vec{\alpha}}
+\providecommand{\vbeta}{\vec{\beta}}
+\providecommand{\vgamma}{\vec{\gamma}}
+\providecommand{\vdelta}{\vec{\delta}}
+\providecommand{\vepsilon}{\vec{\epsilon}}
+\providecommand{\vvarepsilon}{\vec{\varepsilon}}
+\providecommand{\vzeta}{\vec{\zeta}}
+\providecommand{\veta}{\vec{\eta}}
+\providecommand{\vtheta}{\vec{\theta}}
+\providecommand{\vkappa}{\vec{\kappa}}
+\providecommand{\vlambda}{\vec{\lambda}}
+\providecommand{\vmu}{\vec{\mu}}
+\providecommand{\vnu}{\vec{\nu}}
+\providecommand{\vxi}{\vec{\xi}}
+\providecommand{\vpi}{\vec{\pi}}
+\providecommand{\vrho}{\vec{\rho}}
+\providecommand{\vsigma}{\vec{\sigma}}
+\providecommand{\vtau}{\vec{\tau}}
+\providecommand{\vphi}{\vec{\phi}}
+\providecommand{\vvarphi}{\vec{\varphi}}
+\providecommand{\vchi}{\vec{\chi}}
+\providecommand{\vpsi}{\vec{\psi}}
+\providecommand{\vomega}{\vec{\omega}}
+
+
+
+
+
+
+
+
+
+% Tilde
+\providecommand{\wtilde}{\widetilde{w}}
+
+
+
+
+% Tilde Matrix / Vector
+\providecommand{\mAtilde}{\mat{\widetilde{A}}}
+\providecommand{\mDtilde}{\mat{\widetilde{D}}}
+\providecommand{\mWtilde}{\mat{\widetilde{W}}}
+\providecommand{\vftilde}{\boldsymbol{\widetilde{f}}}
+\providecommand{\vvtilde}{\boldsymbol{\widetilde{v}}}
+\providecommand{\vxtilde}{\boldsymbol{\widetilde{x}}}
+\providecommand{\vztilde}{\boldsymbol{\widetilde{z}}}
+
+% Hat
+\providecommand{\fhat}{\widehat{f}}
+\providecommand{\zhat}{\widehat{z}}
+\providecommand{\chat}{\widehat{c}}
+\providecommand{\sigmahat}{\widehat{\sigma}}
+\providecommand{\thetahat}{\widehat{\theta}}
+\providecommand{\lambdahat}{\widehat{\lambda}}
+
+% Hat Matrix / Vector
+\providecommand{\vfhat}{\boldsymbol{\widehat{f}}}
+\providecommand{\vzhat}{\boldsymbol{\widehat{z}}}
+\providecommand{\vchat}{\boldsymbol{\widehat{c}}}
+\providecommand{\vhat}{\widehat{v}}
+\providecommand{\mAhat}{\mat{\widehat{A}}}
+\providecommand{\vxhat}{\boldsymbol{\widehat{x}}}
+\providecommand{\vuhat}{\boldsymbol{\widehat{u}}}
+\providecommand{\vvhat}{\boldsymbol{\widehat{v}}}
+\providecommand{\vubar}{\boldsymbol{\bar{u}}}
+\providecommand{\vthetahat}{\boldsymbol{\widehat{\theta}}}
+\providecommand{\vlambdahat}{\boldsymbol{\widehat{\lambda}}}
+
+
+% Star
+\providecommand{\fstar}{f^*}
+
+
+% Standard 0 and 1
+\providecommand{\vzero}{\mathbf{0}}
+\providecommand{\vone}{\mathbf{1}}
+
+
+
+% Operators
+\providecommand{\conv}{\ast}
+\providecommand{\circonv}[1]{\circledast_{#1}}
+\providecommand{\Var}{\mathrm{Var}}
+\newcommand{\floor}[1]{\left \lfloor #1 \right \rfloor}
+\newcommand{\ceil}[1]{\left \lceil #1 \right \rceil}
+\newcommand{\round}[1]{\left \lceil #1 \right \rfloor}
+
+% Texts
+\newcommand{\defequal}{\mathop{\overset{\mbox{\tiny{def}}}{=}}}
+\newcommand{\subjectto}{\mathop{\mathrm{subject\, to}}}
+\newcommand{\argmin}[1]{\mathop{\underset{#1}{\mbox{argmin}}}}
+\newcommand{\argmax}[1]{\mathop{\underset{#1}{\mbox{argmax}}}}
+\newcommand{\minimize}[1]{\mathop{\underset{#1}{\mathrm{minimize}}}}
+\newcommand{\maximize}[1]{\mathop{\underset{#1}{\mathrm{maximize}}}}
+\DeclareMathOperator{\diag}{diag}   % diag(v): diagonal matrix of a vector; diag(M): diagonal entries of a matrix
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\trace}[1]{\mathop{\mathrm{Tr}\left\{#1\right\}}}
+\newcommand{\erf}{\mbox{erf}}
+\providecommand{\SNRH}{\mbox{SNR}_{\text{H}}}

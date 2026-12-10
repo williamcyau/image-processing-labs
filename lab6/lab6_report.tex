@@ -1,0 +1,470 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ECE 60141, Lab 6: The EM Algorithm.
+%
+% Build (from lab6/):  latexmk -pdf lab6_report.tex
+% Numbers and figures: python d1.py | tee outputs/d1.log   (sp26_compimaging environment)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[10pt]{article}
+\usepackage{comp_imaging}
+
+\hypersetup{pdftitle={ECE 60141 Lab 6}, pdfauthor={William C. Yau}}
+
+\begin{document}
+
+\noindent{\sffamily\bfseries\LARGE ECE 60141 Lab 6}\par\vspace{1ex}
+\noindent{\sffamily William C. Yau \quad\textbullet\quad December 10, 2026}\par\vspace{0.5ex}
+\noindent{\sffamily\small The EM Algorithm.}\par
+\vspace{1ex}\hrule\vspace{2ex}
+
+\noindent Repository: \url{https://github.com/williamcyau/image-processing-labs}
+
+\noindent Random number generator: \code{np.random.default\_rng(0)} (NumPy \code{Generator}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D1: Scatter plot of the generated data}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d1_scatter.png}
+  \caption{The $N = 500$ samples of Step~4, colored by true class. Equal axis scaling.}
+  \label{fig:d1}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D2: Two hand derivations}
+
+\subsection*{The E-step}
+
+By Bayes' rule,
+\begin{equation*}
+  P\{X_n = m \mid Y = y, \theta\}
+  = \frac{P\{X_n = m, Y = y \mid \theta\}}{p(y \mid \theta)} .
+\end{equation*}
+The labels $X_n$ are i.i.d., and the $Y_n$ are conditionally independent given the labels, with
+$Y_n$ depending only on its own label $X_n$. So the pairs $(X_n, Y_n)$ are independent across
+$n$, and $(X_n, Y_n)$ is independent of $Y_k$ for $k \neq n$. The joint probability therefore
+factors as
+\begin{equation*}
+  P\{X_n = m, Y = y \mid \theta\}
+  = P\{X_n = m, Y_n = y_n \mid \theta\} \prod_{k \neq n} p(y_k \mid \theta) ,
+\end{equation*}
+and the denominator factors the same way,
+$p(y \mid \theta) = p(y_n \mid \theta) \prod_{k \neq n} p(y_k \mid \theta)$. The product over
+$k \neq n$ cancels in the ratio, so the posterior of $X_n$ depends on $y$ only through $y_n$:
+\begin{equation*}
+  P\{X_n = m \mid Y = y, \theta\}
+  = \frac{P\{X_n = m, Y_n = y_n \mid \theta\}}{p(y_n \mid \theta)} .
+\end{equation*}
+The joint probability of class $j$ and the sample $y_n$ is
+\begin{equation*}
+  P\{X_n = j, Y_n = y_n \mid \theta\} = \pi_j \, p(y_n \mid \theta_j) ,
+\end{equation*}
+which is term $j$ of the denominator of equation~(6). Summing over $j$ gives the denominator,
+\begin{equation*}
+  p(y_n \mid \theta) = \sum_{j=0}^{M-1} \pi_j \, p(y_n \mid \theta_j) .
+\end{equation*}
+Dividing the joint probability for $j = m$ by this sum gives
+\begin{equation*}
+  P\{X_n = m \mid Y = y, \theta\}
+  = \frac{\pi_m \, p(y_n \mid \theta_m)}{\displaystyle\sum_{j=0}^{M-1} \pi_j \, p(y_n \mid \theta_j)} .
+  \tag{6}
+\end{equation*}
+
+\subsection*{The M-step reduces to Step 2}
+
+If the assignments are hard, then $P_{n,m} = \delta(x_n - m)$. Substituting into the expected
+statistics~(7) gives
+\begin{align*}
+  \bar{N}_m &= \sum_{n=1}^{N} \delta(x_n - m) = N_m , \\
+  \bar{b}_m &= \sum_{n=1}^{N} y_n \, \delta(x_n - m) = b_m , \\
+  \bar{S}_m &= \sum_{n=1}^{N} y_n y_n^t \, \delta(x_n - m) = S_m ,
+\end{align*}
+which are the complete-data statistics~(4). The M-step~(8) with
+$(\bar{N}_m, \bar{b}_m, \bar{S}_m) = (N_m, b_m, S_m)$ is then
+\begin{equation*}
+  \pi_m = \frac{N_m}{N} , \qquad
+  \mu_m = \frac{b_m}{N_m} , \qquad
+  R_m = \frac{S_m}{N_m} - \frac{b_m b_m^t}{N_m^2} ,
+\end{equation*}
+which are the labeled ML estimates~(5) (Chapter~12).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D3: Four specifications}
+
+\lstset{basicstyle=\footnotesize\ttfamily, breaklines=true, breakindent=0pt, columns=fullflexible,
+        keepspaces=true, numbers=none, frame=none, xleftmargin=1em, aboveskip=1ex, belowskip=1ex}
+
+\subsection*{\code{e\_step}}
+
+\begin{lstlisting}
+e_step(Y, weights, means, covariances) -> P
+  Posterior class probabilities, equation (6), in the log domain.
+  Input:  Y (N,p), weights (M,), means (M,p), covariances (M,p,p)
+  Output: P (N,M)
+
+  for each m:                                      # equation (1), in logs
+      L[m] = Cholesky factor of covariances[m]     # (p,p)
+      z[n,m] = solve L[m] z = Y[n] - means[m]      # (p,)
+      log_p[n,m] = -1/2 (p log(2 pi) + 2 sum_i log L[m][i,i]
+                         + ||z[n,m]||^2)           # (N,M)
+  log_num[n,m] = log(weights[m]) + log_p[n,m]      # (N,M)
+  log_den[n]   = logsumexp over m of log_num[n,m]  # (N,1)
+  P[n,m]       = exp(log_num[n,m] - log_den[n])    # (N,M)
+  return P
+
+  Invariants: every row of P sums to one; no NaN for a point far
+  from every mean.
+\end{lstlisting}
+
+\subsection*{\code{m\_step}}
+
+\begin{lstlisting}
+m_step(Y, P) -> weights, means, covariances
+  Expected statistics (7) and updated parameters (8).
+  Input:  Y (N,p), P (N,M)
+  Output: weights (M,), means (M,p), covariances (M,p,p)
+
+  N_bar[m] = sum_n P[n,m]                          # (M,)
+  b_bar[m] = sum_n Y[n] P[n,m]                     # (M,p)
+  S_bar[m] = sum_n Y[n] Y[n]^t P[n,m]              # (M,p,p)
+  weights[m]     = N_bar[m] / N                    # (M,)
+  means[m]       = b_bar[m] / N_bar[m]             # (M,p)
+  covariances[m] = S_bar[m] / N_bar[m] - means[m] means[m]^t
+                   + 1e-6 I                        # (M,p,p)
+  return weights, means, covariances
+
+  Invariants: weights sum to one; each covariance is symmetric
+  positive definite; with hard assignments P[n,m] = delta(x_n - m)
+  the output is the labeled ML estimate (5), plus 1e-6 I on each
+  covariance.
+\end{lstlisting}
+
+\subsection*{\code{log\_likelihood}}
+
+\begin{lstlisting}
+log_likelihood(Y, weights, means, covariances) -> float
+  Log likelihood of equation (3), in the log domain.
+  Input:  Y (N,p), weights (M,), means (M,p), covariances (M,p,p)
+  Output: a float
+
+  log_p[n,m]     = log of equation (1), as in e_step  # (N,M)
+  log_joint[n,m] = log(weights[m]) + log_p[n,m]    # (N,M)
+  log_mix[n]     = logsumexp over m of log_joint[n,m]  # (N,)
+  return sum_n log_mix[n]                          # scalar
+
+  Invariant: for M = 1 it equals the Gaussian log density summed
+  over the samples.
+\end{lstlisting}
+
+\subsection*{\code{run\_em}}
+
+\begin{lstlisting}
+run_em(Y, weights, means, covariances, num_iterations)
+    -> weights, means, covariances, log_likelihoods
+  num_iterations of e_step then m_step.
+  Input:  Y (N,p), weights (M,), means (M,p), covariances (M,p,p),
+          num_iterations (int)
+  Output: weights (M,), means (M,p), covariances (M,p,p),
+          log_likelihoods (list of num_iterations + 1 floats)
+
+  log_likelihoods = [log_likelihood(Y, weights, means, covariances)]
+  repeat num_iterations times:
+      P = e_step(Y, weights, means, covariances)   # (N,M)
+      weights, means, covariances = m_step(Y, P)
+      append log_likelihood(Y, weights, means, covariances)
+  return weights, means, covariances, log_likelihoods
+
+  Invariant: log_likelihoods is nondecreasing.
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D4: Results of the four checks}
+
+\begin{center}
+  \small
+  \begin{tabular}{@{}llr@{}}
+    \hline
+    Function & Check & Result \\
+    \hline
+    \code{e\_step} & $\max_n \left| \sum_m P_{n,m} - 1 \right|$, 500 samples and a far point
+      & $6.66 \times 10^{-16}$ \\
+    & NaN entries & 0 \\
+    & $P_{n,\cdot}$ at the far point $(1000, -1000)$ & $[0, 1, 0]$ \\
+    \hline
+    \code{m\_step} & $\max |\text{weights} - \text{class fractions}|$ & $0$ \\
+    & $\max |\text{means} - \text{class sample means}|$ & $1.33 \times 10^{-15}$ \\
+    & $\max |\text{covariances} - \text{class sample covariances}|$ & $1.00 \times 10^{-6}$ \\
+    & $\max |\text{covariances} - (\text{class sample covariances} + 10^{-6} I)|$
+      & $8.30 \times 10^{-15}$ \\
+    \hline
+    \code{log\_likelihood} & \code{log\_likelihood}, $M = 1$ & $-2118.6615268584$ \\
+    & Direct Gaussian log density, summed over $n$ & $-2118.6615268584$ \\
+    & $|\text{difference}|$ & $0$ \\
+    \hline
+    \code{run\_em} & Log likelihood, initial & $-1858.947313$ \\
+    & Log likelihood, after 20 iterations & $-1845.326893$ \\
+    & Smallest change between iterations & $+8.65 \times 10^{-5}$ \\
+    & Largest decrease & $0$ \\
+    & $\max |\text{weights} - \text{true}|$ & $0.0551$ \\
+    & $\max |\text{means} - \text{true}|$ & $0.1788$ \\
+    & $\max |\text{covariances} - \text{true}|$ & $0.1928$ \\
+    \hline
+  \end{tabular}
+  \captionof{table}{The four checks of Step~7. \code{e\_step} is evaluated at the true parameters;
+  \code{m\_step} is given hard assignments from the true labels; the $M = 1$ Gaussian has the
+  sample mean and covariance of all the data; \code{run\_em} is initialized at the true
+  parameters.}
+  \label{tab:d4}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D5: Cost versus iteration, $M = 3$}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d5_cost.png}
+  \caption{Cost $-\log p(y \mid M, \theta)$ for iterations 1 through 20 of Step~8.}
+  \label{fig:d5}
+\end{figure}
+
+The cost is still decreasing at iteration 20.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D6: Estimated against true parameters}
+
+\begin{center}
+  \small
+  \input{outputs/d6_table}
+  \captionof{table}{Estimated parameters after 20 iterations of Step~8, next to the true
+  values. Component $m$ is the true component; the estimated components are paired with
+  the true ones by the ordering with the smallest total mean distance.}
+  \label{tab:d6}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D7: Hard-label scatter plot}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d7_scatter.png}
+  \caption{The data colored by the hard label $\hat{x}_n = \arg\max_m P_{n,m}$, with the
+  estimated mean of each component marked. Components are numbered by the true component
+  they are paired with.}
+  \label{fig:d7}
+\end{figure}
+
+The hard label disagrees with the true label for 67 of the 500 samples, a fraction of
+$0.134$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D8: Six cost curves and final costs}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d8_costs.png}
+  \caption{Cost $-\log p(y \mid M, \theta)$ for iterations 1 through 20: the run of Step~8
+  and the five random starts $s = 0, \ldots, 4$ of Step~9.}
+  \label{fig:d8}
+\end{figure}
+
+\begin{center}
+  \small
+  \input{outputs/d8_table}
+  \captionof{table}{Cost after 20 iterations for the six runs with $M = 3$.}
+  \label{tab:d8}
+\end{center}
+
+Prediction, written before the runs: ``no, the cost reached by the five random starts will
+not be the same.'' The prediction was right: the final costs range from $1850.834$ to
+$1886.250$, and none equals the Step~8 cost of $1877.383$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D9: The five random starts}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d9_scatter.png}
+  \caption{The data colored by the hard label after 20 iterations, for the random starts
+  $s = 0, \ldots, 4$, with the estimated means marked. Each title gives the final cost.}
+  \label{fig:d9}
+\end{figure}
+
+The starts $s = 0$ and $s = 2$ reached a good clustering, with one component on each of the
+three clusters. The starts $s = 1$, $s = 3$ and $s = 4$ did not: they split the lower-left
+cluster between two components and covered the two right-hand clusters with a single
+component.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D10: Three additional specifications}
+
+\subsection*{\code{mdl}}
+
+\begin{lstlisting}
+mdl(Y, weights, means, covariances) -> float
+  The MDL value of equations (12) and (13).
+  Input:  Y (N,p), weights (M,), means (M,p), covariances (M,p,p)
+  Output: a float
+
+  L = M (1 + p + (p + 1) p / 2) - 1               # (13), scalar
+  return -log_likelihood(Y, weights, means, covariances)
+         + 1/2 L log(N p)                         # (12), scalar
+
+  Invariant: mdl minus the cost -log_likelihood depends only on
+  M, N and p.
+\end{lstlisting}
+
+\subsection*{\code{merge\_closest}}
+
+\begin{lstlisting}
+merge_closest(Y, weights, means, covariances)
+    -> weights, means, covariances
+  Finds the closest pair (14) and merges it with (15) and (16).
+  Input:  Y (N,p), weights (M,), means (M,p), covariances (M,p,p),
+          M >= 2
+  Output: weights (M-1,), means (M-1,p), covariances (M-1,p,p)
+
+  for each pair l < m:
+      pi_lm = weights[l] + weights[m]             # (15), scalar
+      mu_lm = (weights[l] means[l]
+               + weights[m] means[m]) / pi_lm     # (15), (p,)
+      d_l = means[l] - mu_lm                      # (p,)
+      d_m = means[m] - mu_lm                      # (p,)
+      R_lm = (weights[l] (covariances[l] + d_l d_l^t)
+              + weights[m] (covariances[m] + d_m d_m^t))
+             / pi_lm                              # (16), (p,p)
+      d[l,m] = N weights[l] / 2
+                 (log|R_lm| - log|covariances[l]|)
+             + N weights[m] / 2
+                 (log|R_lm| - log|covariances[m]|)  # (14), scalar
+  (l, m) = the pair with the smallest d[l,m]
+  component l <- (pi_lm, mu_lm, R_lm); remove component m;
+  the other components carry over unchanged, in order
+  return weights, means, covariances
+
+  Invariants: the output has M-1 components; the weights still
+  sum to one; d[l,m] >= 0.
+\end{lstlisting}
+
+\subsection*{\code{estimate\_order}}
+
+\begin{lstlisting}
+estimate_order(Y, max_order, initial_means, num_iterations)
+    -> mdl_by_order, parameters, trace
+  The search loop: for M from max_order down to 1, run_em then
+  merge_closest, recording mdl(M) at each order.
+  Input:  Y (N,p), max_order (int), initial_means (max_order,p),
+          num_iterations (int)
+  Output: mdl_by_order: M -> MDL(M), a float, after the EM run at
+              order M
+          parameters:   M -> weights (M,), means (M,p),
+              covariances (M,p,p) after the EM run at order M
+          trace: one entry (M, iterations, values) per order;
+              iterations and values are lists of
+              num_iterations + 1 cumulative EM iteration counts
+              and the MDL at each
+
+  weights = [1/max_order, ..., 1/max_order]       # (max_order,)
+  means = initial_means                           # (max_order,p)
+  covariances[m] = I for every m                  # (max_order,p,p)
+  done = 0
+  for M = max_order down to 1:
+      weights, means, covariances, lls =
+          run_em(Y, weights, means, covariances, num_iterations)
+      penalty = 1/2 (M (1 + p + (p + 1) p / 2) - 1) log(N p)
+      values = [-ll + penalty for ll in lls]      # num_iterations + 1
+      iterations = [done, ..., done + num_iterations]
+      append (M, iterations, values) to trace
+      done = done + num_iterations
+      mdl_by_order[M] = mdl(Y, weights, means, covariances)
+      parameters[M] = (weights, means, covariances)
+      if M > 1:
+          weights, means, covariances =
+              merge_closest(Y, weights, means, covariances)
+  return mdl_by_order, parameters, trace
+
+  Invariants: within one order the MDL values are nonincreasing;
+  the first value of an order is the MDL immediately after the
+  merge and has the same iteration count as the last value of the
+  order above it.
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D11: MDL versus cumulative EM iterations}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d11_mdl_iterations.png}
+  \caption{MDL after each EM iteration of the merge search from $M = 9$ down to $M = 1$,
+  with 20 iterations per order. Each merge (dotted line) shows two points at one iteration
+  count: the value before the merge and the value immediately after it (diamond). The value
+  at the initialization, $2230.5$, is above the plotted range.}
+  \label{fig:d11}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D12: MDL versus $M$}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d12_mdl_order.png}
+  \caption{$MDL(M)$ after the EM run at each order $M = 1, \ldots, 9$.}
+  \label{fig:d12}
+\end{figure}
+
+The minimum is at $\hat{M} = 3$, with $MDL(3) = 1904.043$. This equals the true value
+$M = 3$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D13: Six questions}
+
+\paragraph{1. Merge start against random start.}
+The $M = 4$ solution already has one component on each right-hand cluster, with means
+$(2.11, 1.90)$ and $(5.32, 1.94)$, and two components sharing the lower-left cluster. The
+merge joins those two, so the $M = 3$ run starts with means $(-1.92, -1.93)$, $(2.11, 1.90)$
+and $(5.32, 1.94)$, one on each cluster, at a cost of $1845.328$; EM ends at $1845.327$. The
+random starts $s = 1$, $3$ and $4$ each put two initial means in the lower-left cluster and
+none in the right-most one. EM only moves uphill from where it starts, so those runs kept
+two components on one cluster and ended near a cost of $1886$.
+
+\paragraph{2. Spread of the final costs.}
+No. The six final costs in D8 range from $1850.834$ to $1886.250$: three starts end near
+$1886$, two near $1851$, and Step~8 is at $1877.383$ and still decreasing. The likelihood
+surface therefore has several local maxima of different heights, and which one EM climbs
+depends on the start. The curve for $s = 2$ also shows a plateau near $1890$ before it
+drops, so the surface has flat regions where progress is slow.
+
+\paragraph{3. The $\epsilon I$ term.}
+Adding $\epsilon I$ after each update keeps every eigenvalue of $R_m$ at or above
+$\epsilon = 10^{-6}$, so $|R_m| \geq \epsilon^p$ and the density~(1) cannot exceed
+$(2\pi\epsilon)^{-p/2}$. A component that collapses onto one data point then adds a bounded
+amount to the log likelihood, not an infinite one. The price is that the M-step no longer
+returns exactly the update~(8): every covariance is biased by $10^{-6} I$, which is the
+$1.00 \times 10^{-6}$ difference in the \code{m\_step} check of D4, and the bound depends on
+an arbitrary choice of $\epsilon$.
+
+\paragraph{4. More data.}
+The cost grows in proportion to $N$, while the penalty grows only like $\log(Np)$. Using too
+few clusters costs an amount proportional to $N$, so with more data it always outweighs the
+penalty; using too many gains an amount that does not grow with $N$, so the growing penalty
+still rejects it. As $N$ increases, $\hat{M}$ settles at the true number of clusters. That
+is the behavior you want: more data should make the estimate of $M$ more reliable, and
+should resolve real clusters without adding spurious ones.
+
+\paragraph{5. Starting from a merge.}
+Advantage: it is a warm start. After a merge the remaining components already sit on the
+cluster regions, so EM has little left to do: in D11 the MDL is almost flat within each
+order, and the $M = 3$ model reaches a cost of $1845.327$, lower than every random start of
+Step~9. Risk: the search is greedy. Each order inherits its start from the order above, so
+a poor solution or a wrong merge at a higher order is passed down and cannot be undone, and
+the result at order $M$ is not guaranteed to be the best model of that order.
+
+\paragraph{6. Revised specifications.}
+The \code{e\_step} specification needed revision. The original formed the numerator and the
+denominator of~(6) directly from the densities and divided; that version returns NaN at the
+far test point of D4, so the specification now computes~(6) in the log domain with
+log-sum-exp. The original also described the numerator as an inner product, when it is the
+single term $\pi_m \, p(y_n \mid \theta_m)$. All four original specifications of Step~6 were
+missing the array shapes and the invariants, and the \code{run\_em} specification did not
+say that the returned list has \code{num\_iterations}~$+\,1$ entries.
+
+\end{document}

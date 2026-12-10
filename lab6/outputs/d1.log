@@ -1,0 +1,5 @@
+generator: np.random.default_rng(0), N = 500
+y shape (500, 2) float64, x shape (500,) int64
+class 0: N_m = 178, fraction = 0.356, sample mean = [+2.158, +1.898]
+class 1: N_m = 205, fraction = 0.410, sample mean = [-1.918, -1.927]
+class 2: N_m = 117, fraction = 0.234, sample mean = [+5.403, +1.942]

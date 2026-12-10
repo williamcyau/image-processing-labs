@@ -1,0 +1,20 @@
+s = 0: final cost = 1850.834, disagreement = 0.084
+   component 0: 138 samples, pi = 0.271, mean = [+1.918, +2.124], true-class counts = [137, 0, 1]
+   component 1: 205 samples, pi = 0.409, mean = [-1.920, -1.929], true-class counts = [0, 205, 0]
+   component 2: 157 samples, pi = 0.320, mean = [+4.730, +1.735], true-class counts = [41, 0, 116]
+s = 1: final cost = 1886.250, disagreement = 0.592
+   component 0: 117 samples, pi = 0.212, mean = [-2.134, -1.526], true-class counts = [0, 117, 0]
+   component 1:  87 samples, pi = 0.195, mean = [-1.679, -2.405], true-class counts = [0, 87, 0]
+   component 2: 296 samples, pi = 0.593, mean = [+3.417, +1.910], true-class counts = [178, 1, 117]
+s = 2: final cost = 1852.032, disagreement = 0.092
+   component 0: 134 samples, pi = 0.265, mean = [+1.971, +2.187], true-class counts = [133, 0, 1]
+   component 1: 205 samples, pi = 0.409, mean = [-1.923, -1.933], true-class counts = [0, 205, 0]
+   component 2: 161 samples, pi = 0.327, mean = [+4.621, +1.686], true-class counts = [45, 0, 116]
+s = 3: final cost = 1885.304, disagreement = 0.610
+   component 0: 125 samples, pi = 0.246, mean = [-1.339, -1.931], true-class counts = [0, 125, 0]
+   component 1:  78 samples, pi = 0.159, mean = [-2.834, -1.989], true-class counts = [0, 78, 0]
+   component 2: 297 samples, pi = 0.595, mean = [+3.409, +1.904], true-class counts = [178, 2, 117]
+s = 4: final cost = 1885.839, disagreement = 0.480
+   component 0:  61 samples, pi = 0.125, mean = [-2.107, -1.014], true-class counts = [0, 61, 0]
+   component 1: 143 samples, pi = 0.282, mean = [-1.829, -2.366], true-class counts = [0, 143, 0]
+   component 2: 296 samples, pi = 0.593, mean = [+3.411, +1.910], true-class counts = [178, 1, 117]
