@@ -1,0 +1,126 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ECE 60141, Lab 5: MAP Reconstruction with Plug-and-Play.
+%
+% Build (from lab5/):  latexmk -pdf lab5_report.tex
+% Numbers and figures: python d1.py | tee outputs/d1.log   (sp26_compimaging environment)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[10pt]{article}
+\usepackage{comp_imaging}
+
+\hypersetup{pdftitle={ECE 60141 Lab 5}, pdfauthor={William C. Yau}}
+
+\begin{document}
+
+\noindent{\sffamily\bfseries\LARGE ECE 60141 Lab 5}\par\vspace{1ex}
+\noindent{\sffamily William C. Yau \quad\textbullet\quad December 10, 2026}\par\vspace{0.5ex}
+\noindent{\sffamily\small MAP Reconstruction with Plug-and-Play.}\par
+\vspace{1ex}\hrule\vspace{2ex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D1: The DFT operator and $F$ on its own}
+
+\subsection*{Task 7a: DFT operator check}
+
+Random image $u$ of size $512 \times 768$, Levin kernel~1, seed 42:
+\begin{equation}
+  \max \left| \text{\code{ifft2(fft2(u) * a\_hat).real}} - \text{\code{forward(u, a)}} \right|
+  = 7.772 \times 10^{-16} .
+\end{equation}
+
+\subsection*{Task 7b: $F$ on its own}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d1_prox_data.png}
+  \caption{Left to right: the data $y$, $F(y)$ at $\sigma_p = 0.01$, and $F(y)$ at
+  $\sigma_p = 1.0$, with $\sigma_w = 0.02$ and noise seed 42. Top row: full images.
+  Bottom row: the region in the red box. Inverted grayscale on $[0,1]$.}
+  \label{fig:d1}
+\end{figure}
+
+The parameter $\sigma_p$ sets how far $F$ may move from the observed noisy data $y$. At
+$\sigma_p = 0.01$ the output stays very close to $y$, but at a larger $\sigma_p = 1.0$, 
+it moves far from $y$. At $\sigma_p = 1.0$, $\hat{m}$ is close to a direct inverse filter, which sharpens the image but amplifies the noise (it is considering the noise as real image features) at the frequencies that the blur attenuates.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D2: Specification given to the AI assistant}
+
+\subsection*{\code{denoise\_qggmrf}}
+
+\begin{quote}
+implement step 8 in lab5.py by filling in denoise\_qggmrf:
+1.~check if lab4.py implements the majorization using the surrogate function;
+2.~import those functions and call them;
+3.~[\ldots] instead of copying forward, adjoint, and load\_pgm from lab3.py, simply import them
+\end{quote}
+
+Correction: convert the float parameters $\sigma_n$, $\sigma_x$, $p$, $q$ and $T$ to
+\code{float64} \code{torch} tensors before calling the Lab~4 functions.
+
+\subsection*{\code{pnp\_admm}}
+
+\begin{quote}
+implement step 9 in lab5.py by filling in pnp\_admm: Follow this pseudocode in Step 3:
+\begin{verbatim}
+PnP-ADMM
+  Initialize u = 0 and v = y
+  Until converged:
+      x = F(v - u)
+      v = H(x + u)
+      u = u + (x - v)
+\end{verbatim}
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D3: Reproducing the Lab 4 MAP}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d3_pnp_vs_map.png}
+  \caption{Left: QGGMRF-PnP ($\sigma_p = \sigma_n = 0.05$, $\sigma_x = 0.020$, 100 outer and
+  20 inner iterations). Right: direct Lab~4 MAP (200 iterations). Data: $\sigma_w = 0.02$,
+  noise seed 42. Top row: full images. Bottom row: the $128 \times 128$ crop of rows 128 to 255
+  and columns 400 to 527 (red box). Inverted grayscale on $[0,1]$.}
+  \label{fig:d3}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{ll}
+  RMSE of QGGMRF-PnP against the clean image & $0.02963$ \\
+  RMSE of the direct Lab~4 MAP against the clean image & $0.02963$ \\
+  RMS difference between the two & $1.566 \times 10^{-7}$ \\
+\end{tabular}
+\end{center}
+
+Yes: the PnP loop reproduced the MAP, since the two images differ by an RMS of
+$1.566 \times 10^{-7}$ and have the same RMSE against the clean image.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D4: $\sigma_p$ as a regularization knob}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d4_sigma_p_sweep.png}
+  \caption{QGGMRF-PnP at $\sigma_p = 0.025$, $0.05$ and $0.10$ with $\sigma_n = 0.05$ and
+  $\sigma_x = 0.020$ (100 outer and 20 inner iterations, $\sigma_w = 0.02$, noise seed 42).
+  Each panel is the $128 \times 128$ crop of rows 128 to 255 and columns 400 to 527, with the
+  RMSE of the full image against the clean image. Inverted grayscale on $[0,1]$.}
+  \label{fig:d4}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{ccc}
+  $\sigma_p$ & Prior weight $\sigma_n^2/\sigma_p^2$ & RMSE against the clean image \\
+  \hline
+  $0.025$ & $4.00$ & $0.03682$ \\
+  $0.05$  & $1.00$ & $0.02963$ \\
+  $0.10$  & $0.25$ & $0.04821$ \\
+\end{tabular}
+\end{center}
+
+A smaller $\sigma_p$ gives a smoother image and a larger $\sigma_p$ a sharper but noisier one,
+because the equilibrium minimizes $f(x) + (\sigma_n^2/\sigma_p^2)\,h(x)$: at $\sigma_p = 0.025$
+the prior weight is $4$, so the prior dominates, and at $\sigma_p = 0.10$ it is $0.25$, so the
+data term dominates.
+
+\end{document}

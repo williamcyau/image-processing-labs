@@ -1,0 +1,8 @@
+D4, Task 10b
+  seed = 42, sigma_w = 0.02, sigma_n = 0.05, sigma_x = 0.02, p = 2.0, q = 1.2, T = 1.0, 100 outer, 20 inner iterations
+  crop: rows 128 to 255, columns 400 to 527
+   sigma_p  prior weight  RMSE to x  crop RMSE  final ||x-v||/||x||
+     0.025          4.00    0.03682    0.07477            1.620e-09
+      0.05          1.00    0.02963    0.05679            2.594e-09
+       0.1          0.25    0.04821    0.05907            1.674e-11
+  wrote pix/d4_sigma_p_sweep.png
