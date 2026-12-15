@@ -1,0 +1,11 @@
+D5, Task 12a
+  seed = 42, sigma_w = 0.02, sigma_p = 0.05, sigma_n = 0.03, 50 iterations
+  crop: rows 128 to 255, columns 400 to 527
+  image               min      max  RMSE to x  crop RMSE
+  y                0.0633   1.0689    0.04755    0.08971
+  DRUNet-PnP       0.0036   1.0615    0.01947    0.03907
+  Lab 4 MAP       -0.0117   1.0534    0.02963    0.05679
+  ||x - v|| / ||x|| at iteration 1, 10, 25, 50: 5.163e-02, 6.580e-04, 2.639e-04, 7.242e-05
+  history is monotone decreasing: False
+  wrote pix/d5_images.png
+  wrote pix/d5_convergence.pdf

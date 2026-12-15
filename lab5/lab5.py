@@ -147,3 +147,28 @@ def pnp_qggmrf_map(y, a_hat, sigma_w, sigma_p, sigma_n, sigma_x, p, q, T,
         u = u + (x - v)
         history.append((torch.linalg.norm(x - v) / torch.linalg.norm(x)).item())
     return x, history
+
+
+_drunet = None   # the pretrained DRUNet, loaded by the first call of denoise_dnn
+
+
+def denoise_dnn(v, sigma_n):
+    """Return a DRUNet denoising of v, as an agent for pnp_admm.
+
+    The pretrained grayscale DRUNet of deepinv is loaded on the first call and
+    kept for later calls.  The labs run in float64, so the model is forced to
+    float32 with .float(); otherwise its weights load as float64 and the
+    noise-level channel does not match the input.
+
+    v        (H, W) float64 tensor in [0, 1], the noisy image
+    sigma_n  float, the noise level the denoiser assumes, on the [0, 1] scale
+    returns  (H, W) float64 tensor
+    """
+    global _drunet
+    if _drunet is None:
+        import deepinv as dinv
+        _drunet = dinv.models.DRUNet(in_channels=1, out_channels=1,
+                                     pretrained="download").float().eval()
+    with torch.no_grad():
+        out = _drunet(v.to(torch.float32)[None, None], float(sigma_n))
+    return out[0, 0].to(torch.float64)

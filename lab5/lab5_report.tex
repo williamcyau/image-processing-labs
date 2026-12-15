@@ -92,8 +92,8 @@ PnP-ADMM
 \end{tabular}
 \end{center}
 
-Yes: the PnP loop reproduced the MAP, since the two images differ by an RMS of
-$1.566 \times 10^{-7}$ and have the same RMSE against the clean image.
+Yes: the PnP loop reproduced the MAP, since the two images differ by an root-mean-square of
+the order of $10^{-7}$, which is negligible, and have the same RMSE against the clean image.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section*{D4: $\sigma_p$ as a regularization knob}
@@ -118,9 +118,97 @@ $1.566 \times 10^{-7}$ and have the same RMSE against the clean image.
 \end{tabular}
 \end{center}
 
-A smaller $\sigma_p$ gives a smoother image and a larger $\sigma_p$ a sharper but noisier one,
-because the equilibrium minimizes $f(x) + (\sigma_n^2/\sigma_p^2)\,h(x)$: at $\sigma_p = 0.025$
-the prior weight is $4$, so the prior dominates, and at $\sigma_p = 0.10$ it is $0.25$, so the
-data term dominates.
+A smaller $\sigma_p$ produces a smoother image; a larger $\sigma_p$ produces a sharper but noisier image. This is because the equilibrium is found at the minimizer of $f(x) + (\sigma_n^2/\sigma_p^2)\,h(x)$, where $\sigma_n^2/\sigma_p^2$ is the weight of the prior. At $\sigma_p = 0.025$, the prior weight is $4$, so the prior dominates, and thus smoothes the image more strongly; whereas at $\sigma_p = 0.10$, the prior weight is $0.25$, thus the
+data term dominates, and results in a sharper image.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D5: Deblurring with DRUNet}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d5_images.png}
+  \caption{Top row: the blurred noisy data $y$, the DRUNet-PnP result ($\sigma_p = 0.05$,
+  $\sigma_n = 0.03$, 50 iterations) and the Lab~4 MAP. Bottom row: the $128 \times 128$ crop of
+  rows 128 to 255 and columns 400 to 527 (red box) of the ground truth, $y$, DRUNet-PnP and the
+  Lab~4 MAP. Data: $\sigma_w = 0.02$, noise seed 42. Inverted grayscale on $[0,1]$.}
+  \label{fig:d5}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lc}
+  Image & RMSE against the clean image \\
+  \hline
+  $y$ & $0.04755$ \\
+  DRUNet-PnP & $0.01947$ \\
+  Lab~4 MAP & $0.02963$ \\
+\end{tabular}
+\end{center}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d5_convergence.pdf}
+  \caption{Convergence history $\lVert x - v \rVert / \lVert x \rVert$ of DRUNet-PnP.}
+  \label{fig:d5conv}
+\end{figure}
+
+DRUNet-PnP is better than the MAP: its RMSE is $0.019$ against $0.030$. From \cref{fig:d5}, we can see that DRUNet-PnP can reconstruct the stripes around the eye without increasing noise. On the other hand, MAP keeps that patch blurry. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D6: $\sigma_p$ sweep with DRUNet}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d6_sigma_p_sweep.png}
+  \caption{DRUNet-PnP at $\sigma_p = 0.025$, $0.05$ and $0.10$ with $\sigma_n = 0.03$
+  (50 iterations, $\sigma_w = 0.02$, noise seed 42). Each panel is the $128 \times 128$ crop of
+  rows 128 to 255 and columns 400 to 527, with the RMSE of the full image against the clean
+  image. Inverted grayscale on $[0,1]$.}
+  \label{fig:d6}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{cc}
+  $\sigma_p$ & RMSE against the clean image \\
+  \hline
+  $0.025$ & $0.02454$ \\
+  $0.05$  & $0.01947$ \\
+  $0.10$  & $0.14896$ \\
+\end{tabular}
+\end{center}
+
+For DRUNet, $\sigma_p$ sets the balance between data fidelity and the denoiser: it sets the distance that $F$ may move its input toward the data before the fixed-strength denoiser ($\sigma_n = 0.03$) acts. A small $\sigma_p$ ($0.025$) causes over-regularization, resulting in an image that is too smooth, e.g., losing the fine details in the stripes; a large $\sigma_p$ ($0.10$) results in under-regularization, resulting in insufficient denoising.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D9: Questions}
+
+\paragraph{Question 1.}
+The QGGMRF-PnP result agreed with the Lab~4 MAP because of three settings: a shared penalty
+$\sigma_n = \sigma_p$ ($= 0.05$), the same prior scale $\sigma_x = 0.020$ as the MAP, and a
+warm start of the inner solve from the previous outer iteration. To recover the general PnP loop I would relax $\sigma_n = \sigma_p$, since the other two settings are unrelated. In general, there is no need to always assume $\sigma_n = \sigma_p$, where $\sigma_n$ represents the noise level the denoiser $H$ assumes, and $\sigma_p$ represents the distance in which the input $v$ is allowed to move towards the data $y$. We showed in D4 that allowing $\sigma_p$ differ from $\sigma_n$ moved the equilibrium to the minimizer of
+$f(x) + (\sigma_n^2/\sigma_p^2)\,h(x)$.
+
+\paragraph{Question 2.}
+I would expect the convergence plot to stay more or less the same: each inner
+solve starts from the previous $v$ (warm start), which is already close to the new proximal point once the
+outer loop settles. Therefore, reducing the number of inner iterations do not pose a strong impact on performance: when the outer residual becomes small, the inner residual becomes small together.
+
+\paragraph{Question 3.}
+The regularization strength comes from two knobs: the forward-model proximal parameter
+$\sigma_p$, which sets how far $F$ is allowed to move $v$ towards the data, and the denoiser noise level $\sigma_n$, which sets how strongly DRUNet smooths. In D6, with $\sigma_n = 0.03$ fixed,
+changing $\sigma_p$ alone can change the result from being too smooth to too noisy.
+
+This means that the two knobs must be tuned empirically to achieve the optimal amount of regularization.
+
+\paragraph{Question 4.}
+Line 1: $x = F(v - u)$ attempts to fit the data from a constant image $v$ shifted by $u$.
+Line 2: $v = H(x + u)$ takes $x + u$ and outputs its mean. Hence, $v$ is always a constant image.
+Line 3: $u \leftarrow u + (x - v)$, where $x - v$ is a residual image of $x$ produced by subtracting a constant image $v$ from it. Hence, $u$ accummulates the non-constant part of $x$, until convergence at $x^\star = v^\star$. Hence, $x$ converges to the best-fit constant image to the data, which is the mean of $y$ since the kernel sums to one. 
+
+Convergence alone only shows that $F$ and $H$ agree; the quality of the resultant image depends on the accuracy of the denoiser $H$.
+
+\paragraph{Question 5.}
+I would add a clipping agent $R(v) = \text{clip}\{v; [0, 1]^N\}$ that enforces the support of each pixel value of $[0,1]^N$. Neither the data quality agent $F$, nor the denoising agent $H$, knows
+this. The loss function for $R$ is zero inside $[0,1]^N$ and $\infty$ outside, so its proximal map is the
+projection onto $[0, 1]^N$: it clips every pixel below $0$ to $0$ and above $1$ to $1$ and leaves the rest unchanged. 
 
 \end{document}
