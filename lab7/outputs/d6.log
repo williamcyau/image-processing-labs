@@ -1,0 +1,20 @@
+Task 7a
+  seed = 42, crop rows 96:352, columns 384:640 of kodim23, sigma_w = 0.05, sigma_x = 0.05
+  100 burn-in sweeps + 400 kept sweeps, chain started from x = y
+  noise sample std = 0.05019
+  MAP: 200 Lab 3 gradient descent iterations, max |gradient| = 6.57e-14
+  image                   min      max  RMSE to clean
+  clean crop           0.0784   1.0000        0.00000
+  noisy y             -0.0415   1.0988        0.05019
+  posterior sample    -0.0004   1.0412        0.04853
+  posterior mean       0.0457   0.9907        0.03217
+  MAP estimate         0.0436   0.9895        0.03212
+  RMSE(posterior mean, MAP estimate) = 0.00190
+  wrote pix/d6_denoising.png
+  pixelwise posterior standard deviation:
+    display range [0.0309, 0.0439]
+    interior: mean 0.0361, min 0.0309, max 0.0419, spread (std) 0.0013
+    edge pixels (no corners): mean 0.0394
+    corner pixels: mean 0.0421
+    correlation of interior std with clean-image gradient magnitude: 0.0002
+  wrote pix/d7_posterior_std.png

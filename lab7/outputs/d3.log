@@ -1,0 +1,13 @@
+Task 6a
+  seed = 42, shape = (256, 256), start x = 0, sigma_x = 0.05, p = 1.2, q = 2.0, T = 0.1, 300 sweeps per run
+  sigma_prop  accept (all)  accept (last 100)   mean(x)  std(x-mean)  display min  display max
+       0.002        0.9928             0.9923    0.0001       0.0306      -0.1257       0.1348
+        0.02        0.9097             0.9106    0.0009       0.0965      -0.5026       0.5471
+         0.2        0.4052             0.4078   -0.0094       0.1152      -0.5424       0.6101
+  wrote pix/d3_qggmrf_samples.png
+  energy u(x) after sweep:
+  sigma_prop           1          10          50         100         200         300
+       0.002       293.0      1725.7      5251.6      8134.1     12294.0     15420.8
+        0.02      6892.0     25027.5     43412.5     48325.7     50846.1     51346.5
+         0.2     10710.9     46022.9     51560.7     51943.1     51793.0     51925.9
+  wrote pix/d4_energy.pdf

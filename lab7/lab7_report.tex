@@ -1,0 +1,226 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ECE 60141, Lab 7: Stochastic Sampling.
+%
+% Build (from lab7/):  latexmk -pdf lab7_report.tex
+% Numbers and figures: python dN.py | tee outputs/dN.log   (sp26_compimaging environment)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[10pt]{article}
+\usepackage{comp_imaging}
+
+\hypersetup{pdftitle={ECE 60141 Lab 7}, pdfauthor={William C. Yau}}
+
+\begin{document}
+
+\noindent{\sffamily\bfseries\LARGE ECE 60141 Lab 7}\par\vspace{1ex}
+\noindent{\sffamily William C. Yau \quad\textbullet\quad December 14, 2026}\par\vspace{0.5ex}
+\noindent{\sffamily\small Stochastic Sampling.}\par\vspace{0.5ex}
+\noindent{\sffamily\small Repository: \url{https://github.com/williamcyau/image-processing-labs}}\par\vspace{0.5ex}
+\noindent{\sffamily\small Random seed: 42}\par
+\vspace{1ex}\hrule\vspace{2ex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D1: Samples from the GMRF prior}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d1_gmrf_samples.png}
+  \caption{Gibbs samples from the GMRF prior after 200 sweeps from $x = 0$, with the image
+  mean removed. Left to right: $\sigma_x = 0.05$, displayed on $[-0.379,\, 0.322]$;
+  $\sigma_x = 0.01$, displayed on $[-0.065,\, 0.072]$; $\sigma_x = 0.2$, displayed on
+  $[-1.486,\, 1.551]$. Inverted grayscale.}
+  \label{fig:d1}
+\end{figure}
+
+Changing $\sigma_x$ changed only the range of values, which scales in proportion to $\sigma_x$. We can verify this through seeing that the standard deviation of $x - \mathrm{mean}(x)$, which is about $1.6\,\sigma_x$ in all three samples. We see that the spatial structures stayed the same. 
+
+Unlike a photograph, the samples have no edges: there are no smooth regions separated by sharp boundaries, only pixel-level noise on top of blurry blobs that fade into one another.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section*{D2: The mean and the standard deviation per sweep}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d2_mean_std.pdf}
+  \caption{Gibbs sampling of the GMRF prior for 500 sweeps from $x = 0$, with
+  $\sigma_x = 0.05$ and seed 42. Left: the image mean after each sweep. Right: the standard
+  deviation of $x - \mathrm{mean}(x)$ after each sweep.}
+  \label{fig:d2}
+\end{figure}
+
+The standard deviation of $x - \mathrm{mean}(x)$ converged, rising quickly in the first
+20 sweeps and then levelling off near $0.08$. On the other hand, the image mean $\mathrm{mean}(x)$ did not converge and continues to wander in the fashion of a random walk. 
+
+In equation~(1), we see that the energy $u(x)$ is only a function of neighborhood pixel differences $x_s - x_r$, so adding a constant to every pixel does not change $u(x)$. Hence, the prior says nothing about the mean. 
+
+Before displaying the images in D1, I subtracted the image mean from each sample.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D3: Samples from the QGGMRF prior}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d3_qggmrf_samples.png}
+  \caption{Metropolis samples from the QGGMRF prior after 300 sweeps from $x = 0$, with
+  $\sigma_x = 0.05$, $q = 2$, $p = 1.2$, $T = 0.1$, and the image mean removed. Left to
+  right: $\sigma_{\mathrm{prop}} = 0.002$, acceptance rate $0.993$;
+  $\sigma_{\mathrm{prop}} = 0.02$, acceptance rate $0.910$;
+  $\sigma_{\mathrm{prop}} = 0.2$, acceptance rate $0.405$. The acceptance rate is the
+  average over the 300 sweeps. Inverted grayscale, with the range of each image printed beneath itself.}
+  \label{fig:d3}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D4: Energy for the three proposal widths}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d4_energy.pdf}
+  \caption{Energy $u(x)$ after each sweep for the three runs of \cref{fig:d3}.}
+  \label{fig:d4}
+\end{figure}
+
+The width $\sigma_{\mathrm{prop}} = 0.2$ worked best: its energy reaches the plateau that is the upper bound of all other energies in about 30 sweeps, much faster than the rest. 
+
+For the other two runs, the proposal width $\sigma_{\mathrm{prop}}$ is too small, resulting in the acceptance of nearly every proposal, but each proposal moved the pixels by only a small distance.
+
+From \cref{fig:d3}, we can see that for small $\sigma_{\mathrm{prop}}$, at the end of the sweep, the images appear as white noise and have yet to grow structures.
+
+Next time I would aim for an acceptance rate of
+roughly $0.4$ to $0.5$, as in the best run, instead of one close to $1$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section*{D5: GMRF and QGGMRF samples}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d5_gmrf_vs_qggmrf.png}
+  \caption{Samples at $\sigma_x = 0.05$ with the image mean removed. Left: the GMRF sample
+  of \cref{fig:d1}, displayed on $[-0.379,\, 0.322]$. Right: the QGGMRF sample at the best
+  width, $\sigma_{\mathrm{prop}} = 0.2$, displayed on $[-0.542,\, 0.610]$. Top row: full
+  samples. Bottom row: the region in the red box. Inverted grayscale.}
+  \label{fig:d5}
+\end{figure}
+
+The QGGMRF sample has more large jumps between neighboring pixels than the GMRF sample:
+isolated pixels stand out from their surroundings, and the range is wider.
+
+This follows from the shape of $\rho$ in
+equation~(4): for large $|\Delta|$, $\rho$ grows only as $|\Delta|^{1.2}$, more slowly than the
+quadratic asymptotic of the GMRF. Hence, large differences are penalized less for the QGGMRF, which is exactly the reason Lab~4 gave for preferring the QGGMRF, namely that it preserves edges instead of smoothing them out.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section*{D6: Sampling the denoising posterior}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d6_denoising.png}
+  \caption{Denoising with $A = I$, $\sigma_w = 0.05$, $\sigma_x = 0.05$, and seed 42, on the
+  $256 \times 256$ crop of \code{kodim23} at rows 96 to 351 and columns 384 to 639. The
+  posterior sample is the last of 100 burn-in and 400 kept Gibbs sweeps started from
+  $x = y$, the posterior mean is the average of the 400 kept sweeps, and the MAP estimate
+  is from the Lab~3 gradient descent. Inverted grayscale on $[0,1]$.}
+  \label{fig:d6}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lc}
+  \hline
+  Image & RMSE against the clean crop \\
+  \hline
+  Posterior sample & $0.0485$ \\
+  Posterior mean   & $0.0322$ \\
+  MAP estimate     & $0.0321$ \\
+  \hline
+\end{tabular}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section*{D7: Pixelwise posterior standard deviation}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d7_posterior_std.png}
+  \caption{Pixelwise standard deviation over the 400 kept sweeps of \cref{fig:d6}, displayed on $[0.0309,\, 0.0439]$. Left: the full image. Right: the $32 \times 32$
+  region at the top-left corner, marked by the red box on the left. Inverted grayscale.}
+  \label{fig:d7}
+\end{figure}
+
+The posterior is least certain along the border of the image, most of all at the four
+corners. The remaining pixel-to-pixel variation is due to the sampling noise of the 400 draws, unrelated to the content of the image. 
+
+A border pixel has fewer neighbors, so $c_s$ is smaller and the conditional variance of equation~(9),
+\begin{equation*}
+  \left( \frac{1}{\sigma_w^2} + \frac{c_s}{\sigma_x^2} \right)^{-1} ,
+\end{equation*}
+becomes larger.
+
+Since $A = I$, and the prior is Gaussian, the posterior covariance does not depend on the data $y$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section*{D8: Energy from two starting points}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{pix/d8_energy_two_starts.pdf}
+  \caption{Posterior energy $u(x)$ after each of 500 Gibbs sweeps, started from $x = y$
+  and from $x = 0$, for the problem of \cref{fig:d6}. (a) All sweeps on log axes. (b) The
+  same curves near the stationary level. The dashed line marks the 100 burn-in sweeps
+  of Task~7a.}
+  \label{fig:d8}
+\end{figure}
+
+The two energies became indistinguishable after about 5 sweeps. 
+
+Agreement between two different starting
+points is better evidence than either curve flattening on its own. A single chain
+can flatten due to stagnation due to flat landscapes, or stalling in local optima. On the other hand, for two chains that started far
+apart and ended up fluctuating about the same level, we can safely conclude that they have converged at similar energy levels. 
+
+Since the two energies became indistinguishable after a mere 5 sweeps, the 100 burn-in sweeps of Task~7a were enough, by a factor of about 20.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{D9: Questions}
+
+\begin{enumerate}
+\item The posterior sample is the rougher of the two. In my results, the posterior sample is also the one with the higher RMSE ($0.0485$ against $0.0321$). 
+
+The MAP estimate maximizes the posterior density, so it is the single most probable image, situated at the center of the distribution. It is smoother because of the prior which penalizes differences between neighbors. 
+
+The posterior sample is a typical draw from the distribution, which is the sample mean plus a random fluctuation of about $0.036$ per pixel. There is no guarantee regarding a draw from the distribution to be the most probable image.
+
+\item The single sample is the posterior mean plus a zero-mean fluctuation with the posterior
+standard deviation, so its squared error is the squared error of the mean plus the posterior
+variance: $\sqrt{0.0322^2 + 0.0361^2} = 0.0484$, which matches the measured $0.0485$.
+Averaging the 400 kept samples removes that fluctuation. The posterior mean
+$\mathrm{E}[X \mid Y]$ is the minimum mean squared error (MMSE) estimate of $x$: among all
+estimates computed from $y$, it has the smallest expected squared error.
+
+\item The proposal is the conditional distribution of the $s$-th pixel given all the other pixels, i.e., $q(w_s \mid x) = p(w_s \mid x_r,\, r \neq s)$, which does not depend on the current value
+$x_s$. This proposal is not symmetric, so the ratio $\exp(-\Delta E) = p(w)/p(x)$ of
+equation~(6) has to be multiplied by the Hastings correction $q(x_s \mid w)/q(w_s \mid x)$ (Section 15.3 of the textbook), which gives the acceptance probability
+\begin{equation*}
+  \alpha(w \mid x)
+  = \min \left\{ 1 ,\ \frac{q(x_s \mid w)}{q(w_s \mid x)} \exp \left\{ - \left[ u(w) - u(x) \right] \right\} \right\}
+  = \min \left\{ 1 ,\ \frac{q(x_s \mid w)}{q(w_s \mid x)} \, \frac{p(w)}{p(x)} \right\} .
+\end{equation*}
+Since only pixel $s$ changes, $p(w)/p(x) = p(w_s \mid x_r)/p(x_s \mid x_r)$. The correction is
+$q(x_s \mid w)/q(w_s \mid x) = p(x_s \mid x_r)/p(w_s \mid x_r)$, which is the exact reciprocal of $p(w)/p(x)$. The product is 1, so
+$\alpha = \min\{1, 1\} = 1$ and every proposal is accepted.
+
+\item With a two-color checkerboard, pixels $(0,0)$ and $(1,1)$ have the same color and
+would be updated together, although they are diagonal neighbors with weight
+$g = 1/12$. Each would be drawn given the old value of the other instead of its new value,
+so the pair would not be drawn from their joint conditional distribution. The dependence
+between diagonal neighbors would come out wrong, that is, the correlation of diagonally
+adjacent pixels and the statistics of the diagonal differences $x_s - x_r$, would no longer agree with the prescribed parameters. 
+
+\item They could use the uncertainty image to decide whether a feature in the reconstruction is real. For example, if a pixel differs from its neighborhood by a magnitude comparable to the posterior standard deviation, then we cannot draw the conclusion that that spot contains a feature. This is because that pixel cannot be told apart from
+what the posterior allows by chance. Practically, the radiologist would refrain from reporting the spot as a lesion, or would order a longer scan of that region. The reconstruction alone might show the spot, but this uncertainty image instructs whether it is believable.
+\end{enumerate}
+
+\end{document}

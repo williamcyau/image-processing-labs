@@ -1,0 +1,7 @@
+Task 3a
+  seed = 42, shape = (256, 256), start x = 0, 200 sweeps per run
+   sigma_x    mean(x)  std(x-mean)  display min  display max
+      0.05    -0.0036       0.0786      -0.3789       0.3220
+      0.01     0.0008       0.0164      -0.0655       0.0715
+       0.2     0.0147       0.3209      -1.4862       1.5512
+  wrote pix/d1_gmrf_samples.png

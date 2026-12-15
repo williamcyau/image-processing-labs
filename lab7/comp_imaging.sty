@@ -1,0 +1,127 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% comp_imaging.sty -- preamble of the ECE 60141 homework solutions and notes.
+%
+% Imported on 2026-12-09 from invlitho_optica_2026fa/paper/optica_ilt.sty and
+% from the page layout of optica-article.cls. Load with
+%   \documentclass[10pt]{article}
+%   \usepackage{comp_imaging}            % clean copy
+%   \usepackage[review]{comp_imaging}    % line numbers and \todo notes
+% symbol_list.tex (same folder) is an unchanged copy of the Optica project's file.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{comp_imaging}[2026/12/09 v1.0 Preamble of the ECE 60141 solutions]
+
+\newif\ifci@review
+\ci@reviewfalse
+\DeclareOption{review}{\ci@reviewtrue}
+\ProcessOptions\relax
+
+% Page layout and fonts of optica-article.cls: letter paper, 5.25 in text
+% width, newtx (Times-like) text and math, Helvetica for sans serif.
+\RequirePackage[letterpaper,left=1.625in,right=1.625in,top=1.3in,bottom=1.3in]{geometry}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tabularx,multirow,array}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{newtxtext,newtxmath,courier,fix-cm,helvet}
+\RequirePackage{microtype}
+\parindent1em
+\parskip0pc
+\RequirePackage{caption}
+\captionsetup{font=small,width=4.25in,labelsep=period}
+\RequirePackage{sectsty}
+\allsectionsfont{\sffamily}
+\RequirePackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fixed,keepspaces=true,
+  numbers=left,numberstyle=\tiny,numbersep=6pt,xleftmargin=1.5em,
+  showstringspaces=false,breaklines=true}
+\RequirePackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,
+  breaklinks=true,bookmarks=false]{hyperref}
+
+% Optica style for callouts: \cref gives Eq.~(n), Fig.~n and Table~n in the
+% text; \Cref gives Equation~(n), Figure~n and Table~n at the start of a
+% sentence. cleveref is loaded after hyperref and before symbol_list, so the
+% \cref of symbol_list is not defined.
+\RequirePackage{mathtools}  % \coloneqq for assignments (CLAUDE.md, Writing style)
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
+\RequirePackage{cleveref}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\Crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Equation}{Equations}
+\crefname{figure}{Fig.}{Figs.}
+\Crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\Crefname{table}{Table}{Tables}
+\crefname{lstlisting}{Listing}{Listings}
+\Crefname{lstlisting}{Listing}{Listings}
+\newcommand{\crefrangeconjunction}{--}
+\input{symbol_list}
+
+\ifci@review
+  \RequirePackage{lineno}
+  \RequirePackage{todonotes}
+  \linenumbers
+\fi
+
+\providecommand{\vvec}{\mathbf{v}}
+\providecommand{\vI}{\mathbf{I}}
+\newcommand{\Real}{\mathrm{Re}}
+\newcommand{\jj}{\jmath}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+% Theorem headings of optica_ilt.sty: real counters, so that \label and \cref work.
+\newcounter{thmcnt}
+\newcounter{corcnt}
+\newcounter{propcnt}
+\newcounter{defcnt}
+\newcounter{lemcnt}
+\newcommand{\thmhead}[1]{\refstepcounter{thmcnt}\vspace{0.6ex}\par\noindent
+  \textbf{Theorem \arabic{thmcnt} (#1).}}
+\newcommand{\corhead}[1]{\refstepcounter{corcnt}\vspace{0.6ex}\par\noindent
+  \textbf{Corollary \arabic{corcnt} (#1).}}
+\newcommand{\prophead}[1]{\refstepcounter{propcnt}\vspace{0.6ex}\par\noindent
+  \textbf{Proposition \arabic{propcnt} (#1).}}
+\newcommand{\defhead}[1]{\refstepcounter{defcnt}\vspace{0.6ex}\par\noindent
+  \textbf{Definition \arabic{defcnt} (#1).}}
+\newcommand{\lemhead}[1]{\refstepcounter{lemcnt}\vspace{0.6ex}\par\noindent
+  \textbf{Lemma \arabic{lemcnt} (#1).}}
+\crefname{thmcnt}{Theorem}{Theorems}
+\Crefname{thmcnt}{Theorem}{Theorems}
+\crefname{corcnt}{Corollary}{Corollaries}
+\Crefname{corcnt}{Corollary}{Corollaries}
+\crefname{propcnt}{Proposition}{Propositions}
+\Crefname{propcnt}{Proposition}{Propositions}
+\crefname{defcnt}{Definition}{Definitions}
+\Crefname{defcnt}{Definition}{Definitions}
+\crefname{lemcnt}{Lemma}{Lemmas}
+\Crefname{lemcnt}{Lemma}{Lemmas}
+\newcommand{\proofhead}{\vspace{0.4ex}\par\noindent\textit{Proof.}\ }
+\newcommand{\qedbox}{\hfill$\square$\par\vspace{0.6ex}}
+
+% Homework headings. \hwproblem{13}{1} starts "Problem 13.1"; \hwpart{a}
+% starts part (a). Numbers of the textbook's own equations, properties and
+% theorems are typed through \bookeq, \bookprop, ..., never through \cref,
+% which is reserved for the labels of the present document.
+\newcommand{\hwproblem}[2]{\section*{Problem #1.#2}}
+\newcommand{\hwpart}[1]{\vspace{1.0ex}\par\noindent\textsf{\textbf{(#1)}}\ }
+\newcommand{\bookeq}[1]{textbook Eq.~(#1)}
+\newcommand{\Bookeq}[1]{Textbook Eq.~(#1)}
+\newcommand{\bookdef}[1]{textbook Definition~#1}
+\newcommand{\Bookdef}[1]{Textbook Definition~#1}
+\newcommand{\Bookprop}[1]{Textbook Property~#1}
+\newcommand{\Bookthm}[1]{Textbook Theorem~#1}
+\newcommand{\bookprop}[1]{textbook Property~#1}
+\newcommand{\bookthm}[1]{textbook Theorem~#1}
+
+\RequirePackage[section]{placeins}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+
+\endinput
